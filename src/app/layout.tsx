@@ -3,16 +3,20 @@ import { Footer } from '@/components/Footer';
 import { PageFade } from '@/components/PageFade';
 import { Starfield } from '@/components/Starfield';
 import './globals.css';
-import { Audiowide, Noto_Sans_Display } from 'next/font/google';
+import localFont from 'next/font/local';
 
-const audiowide = Audiowide({
+const audiowide = localFont({
+  src: '../fonts/audiowide-latin-400-normal.woff2',
   weight: '400',
-  subsets: ['latin'],
+  style: 'normal',
   variable: '--font-audiowide',
+  display: 'swap',
 });
 
-const notoDisplay = Noto_Sans_Display({
-  subsets: ['latin'],
+const notoDisplay = localFont({
+  src: '../fonts/noto-sans-display-latin-wght-normal.woff2',
+  weight: '100 900',
+  style: 'normal',
   variable: '--font-noto',
   display: 'swap',
 });

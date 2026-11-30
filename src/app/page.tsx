@@ -14,6 +14,12 @@ import { ArrowRight } from 'lucide-react';
 // Force dynamic rendering to show latest updates
 export const dynamic = 'force-dynamic';
 
+export const metadata = {
+  title: { absolute: 'CMU Moon Miners' },
+  description:
+    'Carnegie Mellon University\'s NASA Lunabotics team — designing, building, and competing with autonomous lunar excavation robotics.',
+};
+
 export default async function Home() {
   const [siteConfig, updates, members, sponsorData] = await Promise.all([
     getSiteConfig(),

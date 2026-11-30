@@ -23,7 +23,7 @@
   --color-brand-white: #F5F1E8;
   --color-brand-black: #090A12;
 
-  --font-serif: var(--font-newsreader);
+  --font-serif: var(--font-noto);
   /* Body face: Noto Sans Display (--font-noto on <html>) */
   --font-display: var(--font-noto), ui-sans-serif, sans-serif;
   /* Techno display face for headings / eyebrows */

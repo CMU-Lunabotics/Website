@@ -148,7 +148,7 @@ export function EditorForm({ post }: { post?: EditorPost }) {
             {images.map((path, index) => (
               <li key={path} className="relative h-20 w-28 overflow-hidden border border-titanium/30">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={getStorageUrl(path)} alt="" className="h-full w-full object-cover" />
+                <img src={getStorageUrl(path)} alt={`Uploaded image ${index + 1}`} className="h-full w-full object-cover" />
                 <button
                   type="button"
                   aria-label={`Remove image ${index + 1}`}
