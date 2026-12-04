@@ -69,7 +69,7 @@ function SponsorTile({
           <div className="relative z-10 h-full w-full">
             <Image
               src={sponsor.logo}
-              alt=""
+              alt={`${sponsor.name} logo`}
               fill
               className={`object-contain ${BLACK_LOGO_NAMES.has(sponsor.name) ? 'brightness-0' : ''}`}
               sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 90vw"
@@ -224,7 +224,7 @@ export default function SponsorMiddle({
                 style={{ background: 'linear-gradient(180deg, rgba(21,20,38,0.95), rgba(9,10,18,0.95))' }}
               >
                 <div className="absolute inset-0 opacity-20 pointer-events-none">
-                  <Image src={bottomLeftImg} alt="" fill className="object-cover" style={{ objectPosition: 'center' }} />
+                  <Image src={bottomLeftImg} alt="" aria-hidden fill className="object-cover" style={{ objectPosition: 'center' }} />
                 </div>
                 <div className="relative z-10 h-full flex items-center">
                   <div className="px-6 md:px-12 py-8 max-w-3xl">

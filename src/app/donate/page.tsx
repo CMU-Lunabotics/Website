@@ -1,20 +1,59 @@
 'use client';
-import React, { useState } from 'react';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+const DONATION_URL = 'https://givenow.cmu.edu/campaigns/42968/donations/new';
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const DonatePage = () => {
-  const donationLink =
-    'https://givenow.cmu.edu/campaigns/42968/donations/new';
-
+  const router = useRouter();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
 
-  const handleContinue = () => {
-    window.open(donationLink, '_blank');
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = fullName.trim();
+    const mail = email.trim();
+
+    if (name.length < 2) {
+      setError('Enter your full name.');
+      return;
+    }
+    if (!EMAIL_PATTERN.test(mail)) {
+      setError('Enter a valid email address.');
+      return;
+    }
+
+    setError('');
+    setPending(true);
+
+    try {
+      const response = await fetch('/api/donors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email: mail }),
+      });
+
+      if (!response.ok) {
+        const data = (await response.json().catch(() => null)) as { error?: string } | null;
+        setError(data?.error ?? 'Could not save your details. Try again.');
+        setPending(false);
+        return;
+      }
+
+      window.open(DONATION_URL, '_blank', 'noopener,noreferrer');
+      router.push('/thank-you?from=donate');
+    } catch {
+      setError('Could not save your details. Try again.');
+      setPending(false);
+    }
   };
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden">
-      {/* Cosmic backdrop */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
@@ -41,7 +80,7 @@ const DonatePage = () => {
             </p>
           </div>
 
-          <div className="w-full max-w-xl mx-auto">
+          <form onSubmit={handleSubmit} aria-busy={pending} noValidate className="w-full max-w-xl mx-auto">
             <div className="mb-8">
               <label htmlFor="fullName" className="block mb-3 text-sm font-medium text-starlight">
                 Full Name *
@@ -49,8 +88,12 @@ const DonatePage = () => {
               <input
                 id="fullName"
                 type="text"
+                name="fullName"
+                required
+                autoComplete="name"
                 placeholder="John Doe"
                 value={fullName}
+                aria-invalid={error ? true : undefined}
                 onChange={(e) => setFullName(e.target.value)}
                 className="w-full h-14 px-5 bg-void/70 border border-titanium/40 text-starlight text-base outline-none transition-colors focus:border-supernova/70 placeholder:text-titanium"
               />
@@ -63,8 +106,12 @@ const DonatePage = () => {
               <input
                 id="email"
                 type="email"
+                name="email"
+                required
+                autoComplete="email"
                 placeholder="johndoe@gmail.com"
                 value={email}
+                aria-invalid={error ? true : undefined}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full h-14 px-5 bg-void/70 border border-titanium/40 text-starlight text-base outline-none transition-colors focus:border-supernova/70 placeholder:text-titanium"
               />
@@ -80,13 +127,20 @@ const DonatePage = () => {
               Moon Miners&apos; in the entry.
             </p>
 
+            {error && (
+              <p role="alert" className="mb-4 text-sm text-supernova">
+                {error}
+              </p>
+            )}
+
             <button
-              onClick={handleContinue}
-              className="w-full h-14 bg-tartan text-starlight text-base font-semibold uppercase tracking-wider transition-all hover:bg-supernova glow-supernova-hover cursor-pointer"
+              type="submit"
+              disabled={pending}
+              className="w-full h-14 bg-tartan text-starlight text-base font-semibold uppercase tracking-wider transition-all hover:bg-supernova glow-supernova-hover cursor-pointer disabled:cursor-wait disabled:opacity-60"
             >
-              Continue to donation
+              {pending ? 'Saving…' : 'Continue to donation'}
             </button>
-          </div>
+          </form>
         </div>
       </main>
     </div>
