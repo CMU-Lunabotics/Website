@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-const DONATION_URL = 'https://givenow.cmu.edu/campaigns/42968/donations/new';
+const DONATION_URL =
+  'https://givenow.cmu.edu/campaigns/42524/donations/new?designation=carnegiemellonmoonminers';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const DonatePage = () => {
@@ -123,8 +124,8 @@ const DonatePage = () => {
               <li>Outreach that brings more students into the build</li>
             </ul>
             <p className="mb-6 text-sm text-moon-dust leading-relaxed">
-              Designate Moon Miners by selecting &apos;Other&apos; and typing in &apos;Carnegie Mellon
-              Moon Miners&apos; in the entry.
+              The GiveNow form will already have Carnegie Mellon Moon Miners selected as the
+              designation.
             </p>
 
             {error && (

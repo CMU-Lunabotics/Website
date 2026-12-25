@@ -32,14 +32,14 @@ export function SponsorLanding() {
         <HeroBandScrim />
 
         <HeroIntro>
-            <p className="eyebrow mb-5 flex min-h-5 items-center gap-3">
-              <span className="inline-block h-px w-10 bg-tartan" aria-hidden />
-              Partner With Us
+            <p className="eyebrow mb-5 flex min-h-5 max-w-full flex-wrap items-center gap-3 tracking-[0.18em] sm:tracking-[0.35em]">
+              <span className="hidden h-px w-10 bg-tartan sm:inline-block" aria-hidden />
+              Carnegie Mellon Moon Miners
+              <span className="hidden h-px w-10 bg-tartan sm:inline-block" aria-hidden />
             </p>
-            <h1 className={heroHeadingClass}>Sponsors</h1>
+            <h1 className={`${heroHeadingClass} italic`}>Fuel the Mission</h1>
             <p className={heroSubheadClass}>
-              This mission is made possible by the organizations and individuals that support
-              our team and believe in the impact of our work.
+              The partners making our mission possible.
             </p>
             <Button asChild size="lg" className="mt-10 h-12 px-8 text-lg rounded-none font-semibold">
               <Link href="/donate">Support Us →</Link>

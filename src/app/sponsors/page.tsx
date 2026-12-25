@@ -1,24 +1,16 @@
 import { SponsorLanding } from '@/components/sponsors/SponsorLanding';
 import SponsorMiddle from '@/components/sponsors/SponsorMiddle';
-import { getSponsorsPageData } from '@/lib/content';
-
-export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Sponsors',
   description: 'Our valued sponsors supporting lunar robotics research and development.',
 };
 
-export default async function SponsorsPage() {
-  const sponsorData = await getSponsorsPageData();
-
+export default function SponsorsPage() {
   return (
     <div className="relative">
       <SponsorLanding />
-      <SponsorMiddle
-        marqueeSponsors={sponsorData.marqueeSponsors}
-        individualSponsors={sponsorData.individualSponsors}
-      />
+      <SponsorMiddle />
     </div>
   );
 }

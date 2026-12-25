@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { supabase, getStorageUrl } from './supabase';
+import { CORPORATE_MARQUEE_2026 } from './sponsors-2026';
 
 // Ensure external profile links are absolute (DB rows often store "linkedin.com/in/name"
 // without a protocol, which the browser would resolve relative to our own domain).
@@ -369,7 +370,7 @@ export async function getSponsorsPageData(): Promise<SponsorsPageData> {
     return {
       corporateSponsors: [],
       individualDonors: [],
-      marqueeSponsors: emptySponsors.companies,
+      marqueeSponsors: CORPORATE_MARQUEE_2026,
       individualSponsors: emptySponsors.people,
       callToAction: {
         headline: 'Support CMU Moon Miners',
@@ -420,7 +421,7 @@ export async function getSponsorsPageData(): Promise<SponsorsPageData> {
   return {
     corporateSponsors,
     individualDonors,
-    marqueeSponsors: ordered.companies,
+    marqueeSponsors: CORPORATE_MARQUEE_2026,
     individualSponsors: ordered.people,
     callToAction,
   };
