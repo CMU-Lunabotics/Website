@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
-const DONATION_URL = 'https://givenow.cmu.edu/campaigns/42968/donations/new';
+const DONATION_URL =
+  'https://givenow.cmu.edu/campaigns/42524/donations/new?designation=carnegiemellonmoonminers';
 
 export const metadata = {
   title: 'Thank you',
@@ -36,7 +37,7 @@ export default async function ThankYouPage({
           </h1>
           <p className="text-lg text-moon-dust leading-relaxed max-w-xl mx-auto">
             {donate
-              ? 'Your name and email are saved. Finish the gift on CMU GiveNow — choose Other and type Carnegie Mellon Moon Miners.'
+              ? 'Your name and email are saved. Finish the gift on CMU GiveNow — Carnegie Mellon Moon Miners is already selected.'
               : interestFallback
                 ? 'A Google Form should have opened in a new tab so you can confirm your interest. We’ll follow up with next steps to apply.'
                 : 'We’ll reach out with next steps to apply.'}

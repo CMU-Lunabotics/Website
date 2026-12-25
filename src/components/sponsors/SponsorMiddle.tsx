@@ -3,97 +3,63 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { getStorageUrl } from '@/lib/supabase';
-import type { MarqueeSponsor } from '@/lib/content';
 import {
-  INVERTED_STAR_COLOR,
-  STARFIELD_STARS,
-  STARFIELD_VB_H,
-  STARFIELD_VB_W,
-} from '@/components/starfield-data';
+  LEGACY_SEASONS,
+  SPONSOR_TIERS_2026,
+  getSponsorshipPacketUrl,
+  type SponsorEntry,
+} from '@/lib/sponsors-2026';
+import { SponsorLegacyCarousel } from '@/components/sponsors/SponsorLegacyCarousel';
 
-const topLeftImg     = '/images/rover-sponsor-decals.jpg';
+const topLeftImg = '/images/rover-sponsor-decals.jpg';
 const bottomRightImg = '/images/clean-room-crew-arena.jpg';
-const topRightImg    = getStorageUrl('sponsors/topright.png');
-const bottomLeftImg  = getStorageUrl('sponsors/bottomleft.png');
+const topRightImg = getStorageUrl('sponsors/topright.png');
+const bottomLeftImg = getStorageUrl('sponsors/bottomleft.png');
 
 function isLinked(url: string | undefined): boolean {
   return Boolean(url && url.trim() !== '' && url !== '#');
 }
 
-/** White company artwork that disappears on the light gray cards. */
-const BLACK_LOGO_NAMES = new Set(['Shield AI']);
-
-/**
- * Dark stars in the exact wallpaper positions.
- * Same fixed frame as Starfield so dots line up with the light stars
- * outside the tiles; clip-path on the tile keeps them inside the card.
- */
-function TileStarfield() {
+function TierDivider({ name }: { name: string }) {
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden>
-      <svg
-        className="absolute inset-0 h-full w-full"
-        viewBox={`0 0 ${STARFIELD_VB_W} ${STARFIELD_VB_H}`}
-        preserveAspectRatio="xMidYMid slice"
-      >
-        {STARFIELD_STARS.map((star, i) => (
-          <circle
-            key={i}
-            cx={star.x}
-            cy={star.y}
-            r={star.r}
-            fill={INVERTED_STAR_COLOR}
-            opacity={star.maxOpacity}
-          />
-        ))}
-      </svg>
+    <div className="mb-8 flex items-center gap-4">
+      <span className="h-px flex-1 bg-tartan/80" aria-hidden />
+      <h3 className="shrink-0 text-sm font-semibold uppercase tracking-[0.28em] text-tartan sm:text-base">
+        {name}
+      </h3>
+      <span className="h-px flex-1 bg-tartan/80" aria-hidden />
     </div>
   );
 }
 
-function SponsorTile({
+function SponsorLogo({
   sponsor,
-  showCaption = true,
+  featured = false,
 }: {
-  sponsor: MarqueeSponsor;
-  showCaption?: boolean;
+  sponsor: SponsorEntry;
+  featured?: boolean;
 }) {
-  const card = (
-    <>
-      <div
-        className="relative flex h-40 w-full items-center justify-center overflow-hidden rounded-2xl border border-black/15 bg-[#C1BEBA] p-6 transition-colors group-hover:border-supernova/50 md:h-44"
-        style={{ clipPath: 'inset(0 round 1rem)' }}
-      >
-        <TileStarfield />
-        {sponsor.logo ? (
-          <div className="relative z-10 h-full w-full">
-            <Image
-              src={sponsor.logo}
-              alt={`${sponsor.name} logo`}
-              fill
-              className={`object-contain ${BLACK_LOGO_NAMES.has(sponsor.name) ? 'brightness-0' : ''}`}
-              sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 90vw"
-            />
-          </div>
-        ) : (
-          <span className="relative z-10 px-2 text-center font-[var(--font-noto)] text-2xl font-semibold tracking-tight text-void whitespace-nowrap sm:text-3xl md:text-4xl">
-            {sponsor.name}
-          </span>
-        )}
-      </div>
-      {showCaption && (
-        <p className="mt-3 text-center text-base font-medium text-starlight transition-colors group-hover:text-supernova md:text-lg">
-          {sponsor.name}
-        </p>
-      )}
-    </>
+  const image = (
+    <div
+      className={`relative mx-auto w-full ${
+        sponsor.scaleClass ?? (featured ? 'h-24 md:h-28' : 'h-16 md:h-20')
+      }`}
+    >
+      <Image
+        src={sponsor.logo}
+        alt={`${sponsor.name} logo`}
+        fill
+        className="object-contain"
+        sizes={featured ? '(min-width: 768px) 420px, 80vw' : '(min-width: 1024px) 220px, 45vw'}
+      />
+    </div>
   );
 
   const className =
-    'group block rounded-none focus:outline-none focus-visible:ring-2 focus-visible:ring-supernova';
+    'block rounded-sm transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-supernova';
 
   if (!isLinked(sponsor.url)) {
-    return <div className={className}>{card}</div>;
+    return <div className={className}>{image}</div>;
   }
 
   return (
@@ -104,65 +70,118 @@ function SponsorTile({
       aria-label={`Visit ${sponsor.name}`}
       className={className}
     >
-      {card}
+      {image}
     </a>
   );
 }
 
-function SponsorCardGrid({
-  sponsors,
-  showCaption = true,
-  columns = 3,
-}: {
-  sponsors: MarqueeSponsor[];
-  showCaption?: boolean;
-  columns?: 3 | 4;
-}) {
-  if (sponsors.length === 0) {
-    return <p className="text-moon-dust/60">Sponsors coming soon.</p>;
-  }
+export default function SponsorMiddle() {
+  const builder = SPONSOR_TIERS_2026.find((tier) => tier.name === 'BUILDER');
+  const orbiter = SPONSOR_TIERS_2026.find((tier) => tier.name === 'ORBITER');
+  const launcher = SPONSOR_TIERS_2026.find((tier) => tier.name === 'LAUNCHER');
+  const friends = SPONSOR_TIERS_2026.find((tier) => tier.name === 'FRIENDS OF CM3');
+  const launcherLead = launcher?.sponsors.slice(0, 12) ?? [];
+  const launcherTail = launcher?.sponsors.slice(12) ?? [];
+  const packetUrl = getSponsorshipPacketUrl();
 
-  const gridClass =
-    columns === 4
-      ? 'grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4'
-      : 'grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3';
-
-  return (
-    <ul className={gridClass}>
-      {sponsors.map((sponsor) => (
-        <li key={sponsor.name}>
-          <SponsorTile sponsor={sponsor} showCaption={showCaption} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-interface SponsorMiddleProps {
-  marqueeSponsors: MarqueeSponsor[];
-  individualSponsors: MarqueeSponsor[];
-}
-
-export default function SponsorMiddle({
-  marqueeSponsors,
-  individualSponsors,
-}: SponsorMiddleProps) {
   return (
     <>
       <section className="w-full py-16 text-starlight">
-        <div className="mx-auto max-w-7xl px-6">
-          <h2 className="mb-10 text-left text-3xl font-semibold tracking-tight text-starlight sm:text-4xl md:text-5xl">
-            Thank you to our 2026-2027 sponsors!
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-12 h-px w-full bg-tartan" aria-hidden />
+          <h2 className="mb-12 text-center text-3xl font-semibold uppercase tracking-[0.18em] text-starlight sm:text-4xl">
+            2026–2027 Sponsors
           </h2>
-          <SponsorCardGrid sponsors={marqueeSponsors} />
-          {individualSponsors.length > 0 && (
-            <>
-              <h3 className="mb-6 mt-16 text-left text-2xl font-semibold text-supernova md:text-3xl">
-                Individual Sponsors
-              </h3>
-              <SponsorCardGrid sponsors={individualSponsors} showCaption={false} columns={4} />
-            </>
+
+          {builder && (
+            <div className="mb-14">
+              <TierDivider name={builder.name} />
+              <div className="mx-auto max-w-md">
+                <SponsorLogo sponsor={builder.sponsors[0]} featured />
+              </div>
+            </div>
           )}
+
+          {orbiter && (
+            <div className="mb-14">
+              <TierDivider name={orbiter.name} />
+              <div className="mx-auto max-w-md">
+                <SponsorLogo sponsor={orbiter.sponsors[0]} featured />
+              </div>
+            </div>
+          )}
+
+          {launcher && (
+            <div className="mb-14">
+              <TierDivider name={launcher.name} />
+              <ul className="grid list-none grid-cols-2 gap-x-6 gap-y-10 p-0 lg:grid-cols-4">
+                {launcherLead.map((sponsor) => (
+                  <li key={sponsor.name}>
+                    <SponsorLogo sponsor={sponsor} />
+                  </li>
+                ))}
+              </ul>
+              <ul className="mt-10 flex list-none flex-wrap justify-center gap-x-6 gap-y-10 p-0">
+                {launcherTail.map((sponsor) => (
+                  <li key={sponsor.name} className="w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]">
+                    <SponsorLogo sponsor={sponsor} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {friends && (
+            <div className="mb-4">
+              <TierDivider name={friends.name} />
+              <div className="flex flex-col items-center justify-center gap-8 sm:flex-row sm:gap-0">
+                <div className="w-full max-w-xs sm:px-10">
+                  <SponsorLogo sponsor={friends.sponsors[0]} featured />
+                </div>
+                <span className="hidden h-16 w-px bg-tartan sm:block" aria-hidden />
+                <div className="w-full max-w-xs sm:px-10">
+                  <SponsorLogo sponsor={friends.sponsors[1]} featured />
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="w-full py-14 text-starlight">
+        <div className="mx-auto max-w-6xl px-6 text-center">
+          <div className="mb-10 h-px w-full bg-tartan" aria-hidden />
+          <h2 className="text-3xl font-semibold uppercase tracking-[0.16em] sm:text-4xl">
+            Become a Sponsor
+          </h2>
+          <p className="mt-3 text-base text-moon-dust sm:text-lg">
+            Help us build the next generation of lunar robotics.
+          </p>
+          <a
+            href={packetUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-8 inline-flex items-center rounded-full bg-tartan px-7 py-3 text-sm font-semibold uppercase tracking-[0.14em] text-starlight transition-colors hover:bg-supernova focus:outline-none focus-visible:ring-2 focus-visible:ring-supernova"
+          >
+            View Sponsorship Packet →
+          </a>
+          <div className="mt-10 h-px w-full bg-starlight/25" aria-hidden />
+        </div>
+      </section>
+
+      <section className="w-full py-14 text-starlight">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-10 text-center">
+            <h2 className="text-3xl font-semibold uppercase tracking-[0.16em] sm:text-4xl">
+              Our Legacy of Support
+            </h2>
+            <p className="mt-3 text-base text-moon-dust sm:text-lg">
+              Recognizing the partners who have supported our journey.
+            </p>
+          </div>
+          {LEGACY_SEASONS.map((season) => (
+            <SponsorLegacyCarousel key={season.years} season={season} />
+          ))}
         </div>
       </section>
 
@@ -228,11 +247,6 @@ export default function SponsorMiddle({
                 </div>
                 <div className="relative z-10 h-full flex items-center">
                   <div className="px-6 md:px-12 py-8 max-w-3xl">
-                    {/* <div className="mb-6">
-                      <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 2 L14 9 L21 10 L16 14 L17 21 L12 17 L7 21 L8 14 L3 10 L10 9 Z" fill="#F04455" opacity="0.95" />
-                      </svg>
-                    </div> */}
                     <h3 className="text-4xl md:text-5xl font-semibold text-starlight leading-tight mb-6">What We Can Offer</h3>
                     <div className="mb-6 grid gap-4 sm:grid-cols-3">
                       {[
